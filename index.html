@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Weekly Workshops — CSS Selfie</title>
+
+    <!--
+    a minimal CSS drawing page,
+    - HTML = the parts (ear, head, hair, eyes, nose, mouth)
+    - CSS = the shapes/layout (flexbox, borders, border-radius)
+    - includes small demos of position: relative / absolute / fixed and z-index
+  -->
+
+    <style>
+      /* basic, readable defaults — edit if you want, but keep it simple */
+      :root {
+        --ink: #000;
+        --paper: #985c5c;
+        --line: #b7b7b7;
+        --bg: #f6f6f6;
+        --skin: #ffd9b3;
+        --lip: #c24848;
+        --iris: rgb(40, 11, 11);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 24px;
+        font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica,
+          Arial, sans-serif;
+        line-height: 1.45;
+        color: var(--ink);
+        background: var(--paper);
+      }
+
+      .wrap {
+        max-width: 880px;
+        margin: 0 auto;
+      }
+
+      header h1 {
+        margin: 0 0 6px;
+        font-size: 28px;
+        letter-spacing: -0.01em;
+      }
+
+      header p {
+        margin: 0 0 16px;
+        color: #333;
+      }
+
+      .brief {
+        padding: 12px;
+        border: 1px solid var(--line);
+        margin: 16px 0 28px;
+      }
+
+      h1 {
+        margin: 12px 0 6px;
+        font-size: 28px;
+      }
+      h2 {
+        margin: 16px 0 6px;
+        font-size: 18px;
+      }
+      p {
+        margin: 0 0 8px;
+      }
+      small {
+        color: #444;
+      }
+
+      hr {
+        border: 0;
+        border-top: 1px solid var(--line);
+        margin: 18px 0;
+      }
+
+      /* ===== center the artwork ===== */
+      .stage {
+        min-height: 70vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      /* ===== row that holds ear — head — ear ===== */
+      .head-row {
+        display: flex; /* puts children in a row */
+        align-items: center; /* vertical centering */
+        gap: 3px; /* space between ear/head/ear */
+      }
+
+      /* ===== the head (big oval, a flex column for features) ===== */
+      .head {
+        width: 400px;
+        height: 400px;
+        background: var(--skin);
+        border: 1px solid var(--line);
+        border-radius: 40%; /* rectangle → oval */
+        display: flex;
+        flex-direction: column; /* stack features vertically */
+        align-items: center;
+        gap: 1px;
+        padding-top: 100px; /* make room for hair band (since it will be absolute) */
+        position: relative; /* positioning reference for absolute children */
+        box-shadow: 0 2px 0 rgba(0, 0, 0, 0.06) inset;
+      }
+
+      /* ===== ears (small ovals) ===== */
+      .ear {
+        width: 30px;
+        height: 100px;
+        background: var(--skin);
+        border: 1px solid var(--line);
+        border-radius:30%;
+        position: relative; /* so z-index works */
+        z-index: 3; /* draw ears above hair */
+      }
+
+      /* ===== hair band of curls (tiny circles) ===== */
+      .hair {
+        /* size + flex grid for curls */
+        width: 80%;
+        height: 90px;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: flex-start;
+        gap: 6px;
+        padding-top: 6px;
+
+        /* positioning: sit on top edge of the head */
+        position: absolute; /* taken out of flow, pinned to .head */
+        top: 12px;
+        /* left: 6%;
+        right: 6%; */
+        z-index: 4; /* hair sits above head fill, below ears */
+      }
+      .curl {
+        width: 30px;
+        height: 10px;
+        background: var(--ink);
+        border: 1px solid blueviolet;
+        border-radius: 60%; /* circle */
+      }
+
+      /* ===== eyes row; each eye is a pill; iris is a circle ===== */
+      .eyes {
+        width: 60%;
+        height: 10px;
+        display: flex;
+        justify-content: space-evenly; /* spread the two eyes */
+        align-items: center;
+      }
+      .eye {
+        width: 90px;
+        height: 100px;
+        background: #fff;
+        border: 5px solid var(--line);
+        border-radius: 9px; /* large radius → pill/oval */
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+      .iris {
+        width: 18px;
+        height: 30px;
+        background: var(--iris);
+        border: 1px solid var(--line);
+        border-radius: 30%; /* circle */
+      }
+
+      /* ===== nose (only a bottom border in a rounded box) ===== */
+      .nose {
+        width: 40px;
+        height: 80px;
+        border-bottom: 2px solid orangered;
+        border-radius:20%;
+      }
+
+      /* ===== mouth (half-circle) ===== */
+      .mouth {
+        position: absolute;
+        top: 220px;
+        width: 100px;
+        height: 70px;
+        border: 5px solid var(--lip);
+        border-top-left-radius: 1099px; /* hide the top edge */
+        border-top-right-radius: 1099px;
+        border-bottom-left-radius: 999px;
+        border-bottom-right-radius: 999px;
+        background: red;
+      }
+
+      /* ===== absolute detail inside the head ===== */
+      .mole1 {
+        position: absolute; /* positioned inside .head box */
+        width: 15px;
+        height: 15px;
+        background: green;
+        border-radius: 50%;
+        right: -25px; /* distance from head’s right edge */
+        bottom: 190px; /* distance from head’s bottom edge */
+        z-index: 4; /* above everything in the head */
+      }
+
+      .mole2 {
+        position: absolute; /* positioned inside .head box */
+        width: 15px;
+        height: 15px;
+        background: green;
+        border-radius: 50%;
+        left: -25px; /* distance from head’s right edge */
+        bottom: 190px; /* distance from head’s bottom edge */
+        z-index: 4; /* above everything in the head */
+      }
+
+      /* ===== a fixed badge stuck to the viewport ===== */
+      .badge {
+        position: fixed; /* sticks to the window when scrolling */
+        top: 12px;
+        left: 12px;
+        background: var(--ink);
+        color: #fff;
+        padding: 6px 8px;
+        font-size: 12px;
+        border-radius: 4px;
+        z-index: 999; /* above the artwork */
+        letter-spacing: 0.03em;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- fixed label (position: fixed demo) -->
+    <div class="badge">CSS Selfie</div>
+
+    <div class="wrap">
+      <!-- =========================
+         WORKSHOP BRIEF
+       ========================= -->
+      <header>
+        <h1>Weekly Workshops<br />CSS Selfie</h1>
+       
+      </header>
+
+      <section class="brief">
+        <p>Nothing is perfect.</p>
+      </section>
+
+      <!-- ===== STAGE: the artwork ===== -->
+      <main class="stage">
+        <!-- STEP 2: row that holds ear — head — ear -->
+        <div class="head-row">
+          <!-- STEP 4: ear -->
+          <div class="ear"></div>
+
+          <!-- STEP 3: head (features go inside) -->
+          <div class="head">
+            <!-- STEP 5: hair band (duplicate curls to taste) -->
+            <div class="hair">
+              <div class="curl"></div>
+              <div class="curl"></div>
+              <div class="curl"></div>
+              <div class="curl"></div>
+              <div class="curl"></div>
+              <div class="curl"></div>
+            </div>
+
+            <!-- STEP 6: eyes -->
+            <div class="eyes">
+              <div class="eye"><div class="iris"></div></div>
+              <div class="eye"><div class="iris"></div></div>
+            </div>
+
+            <!-- STEP 7: nose -->
+            <div class="nose"></div>
+
+            <!-- STEP 8: mouth -->
+            <div class="mouth"></div>
+
+            <!-- STEP 9A: an absolute detail positioned inside the head -->
+            <div class="mole1"></div>
+            <div class="mole2"></div>
+          </div>
+
+          <!-- STEP 4: ear -->
+          <div class="ear"></div>
+        </div>
+      </main>
+
+      <!-- =========================
+         PUBLISH CHECKLIST
+         so you remember the steps
+       ========================= -->
+      <section>
+
+  </body>
+</html>
